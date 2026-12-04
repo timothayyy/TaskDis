@@ -1,0 +1,32 @@
+# Version control
+.git/
+.github/
+.gitignore
+
+# IDE
+.idea/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+secrets/
+
+# Testing and development
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+tests/
+
+# Unnecessary application files
+docs/
+worker/
+*.log
+README.md
