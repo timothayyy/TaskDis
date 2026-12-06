@@ -28,7 +28,7 @@ def test_task_valid_creation_and_defaults():
     assert task.max_retries == 0
     assert task.enabled is True
 
-def task_default_factory_list_is_not_shared():
+def test_task_default_factory_list_is_not_shared():
     t1 = Task(**valid_task_payload())
     t2 = Task(**valid_task_payload())
 
@@ -42,7 +42,7 @@ def task_default_factory_list_is_not_shared():
         ("priority", "invalid-priority"),
         ("timeout_seconds", 0),             # violates gt=0
         ("timeout_seconds", -10),           # violates gt=0
-        ("max_retries", -1),                # violates gt=0
+        ("max_retries", -1),                # violates ge=0
         ("arguments", "not-a-list"),
     ],
 )
@@ -62,7 +62,7 @@ def test_task_missing_required_fields(required_field):
     with pytest.raises(ValidationError):
         Task(**payload)
 
-def task_task_from_attributes():
+def test_task_from_attributes():
     orm_like_obj = SimpleNamespace(
         id=uuid4(),
         name="cleanup",
