@@ -94,12 +94,30 @@ class Schedule(BaseModel):
         if self.schedule_type == TaskScheduleType.ONCE:
             if self.scheduled_at is None:
                 raise ValueError("One-time schedules require scheduled_at.")
+            if self.interval_seconds is not None:
+                raise ValueError("One-time schedules cannot specify interval_seconds.")
+            if self.day_of_week is not None:
+                raise ValueError("One-time schedules cannot contain day_of_week.")
+            if self.execution_time is not None:
+                raise ValueError("One-time schedules cannot have an execution_time.")
         elif self.schedule_type == TaskScheduleType.RECURRING:
-            if self.day_of_week is None or self.execution_time is None:
-                raise ValueError("Recurring schedules require day_of_week and execution_time.")
+            if self.execution_time is None:
+                raise ValueError("Recurring schedules require execution_time.")
+            if self.day_of_week is None:
+                raise ValueError("Recurring schedules require day_of_week.")
+            if self.scheduled_at is not None:
+                raise ValueError("Recurring schedules cannot contain scheduled_at.")
+            if self.interval_seconds is not None:
+                raise ValueError("Recurring schedules cannot contain interval_seconds.")
         elif self.schedule_type == TaskScheduleType.INTERVAL:
             if self.interval_seconds is None:
                 raise ValueError("Interval schedules require interval_seconds.")
+            if self.scheduled_at is not None:
+                raise ValueError("Interval schedules cannot contain scheduled_at.")
+            if self.day_of_week is not None:
+                raise ValueError("Interval schedules cannot contain day_of_week.")
+            if self.execution_time is not None:
+                raise ValueError("Interval schedules cannot contain execution_time.")
         return self
 
 
