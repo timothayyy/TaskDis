@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, Text, Enum, CheckConstraint, ForeignKey, DateTime
+from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.sql import func
 from app.db.base import Base
 from app.domains.enums import ExecutionStatus
 
@@ -13,7 +15,7 @@ class Execution(Base):
         ),
         nullable=False,
     )
-    execution_id = Column(UUID(as_uuid=True), primary_key=True, nullable=False)
+    execution_id = Column(UUID(as_uuid=True), primary_key=True, nullable=False, server_default=func.gen_random_uuid())
     task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id'), nullable=False)
     attempt_number = Column(Integer, nullable=False, default=1, server_default="1")
     worker_id = Column(Text, nullable=True)
@@ -28,3 +30,5 @@ class Execution(Base):
             name="ck_executions_attempt_number",
         ),
     )
+
+    task = relationship("Task", back_populates="executions")

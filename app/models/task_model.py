@@ -1,11 +1,13 @@
 from sqlalchemy import Column, Integer, Text, Enum, Boolean, CheckConstraint
+from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID, ARRAY
+from sqlalchemy.sql import func
 from app.db.base import Base
 from app.domains.enums import TaskPriority
 
 class Task(Base):
     __tablename__ = 'tasks'
-    id = Column(UUID(as_uuid=True), nullable=False, primary_key=True)
+    id = Column(UUID(as_uuid=True), nullable=False, primary_key=True, server_default=func.gen_random_uuid())
     name = Column(Text, nullable=False)
     description = Column(Text, nullable=True)
     command = Column(Text, nullable=False)
@@ -33,3 +35,6 @@ class Task(Base):
             name="ck_tasks_max_retries",
         ),
     )
+
+    schedules = relationship("Schedule", back_populates="task")
+    executions = relationship("Execution", back_populates="task")

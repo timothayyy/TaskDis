@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, SmallInteger, Text, Enum, CheckConstraint, ForeignKey, DateTime, Time
+from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.db.base import Base
@@ -16,7 +17,7 @@ class Schedule(Base):
         ),
         nullable=False,
     )
-    schedule_id = Column(UUID(as_uuid=True), nullable=False, primary_key=True)
+    schedule_id = Column(UUID(as_uuid=True), nullable=False, primary_key=True, server_default=func.gen_random_uuid())
     task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id'), nullable=False)
     execution_time = Column(Time, nullable=True)
     interval_seconds = Column(Integer, nullable=True)
@@ -70,3 +71,5 @@ class Schedule(Base):
              name="ck_schedules_interval",
         ),
     )
+
+    task = relationship("Task", back_populates="schedules")
