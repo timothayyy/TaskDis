@@ -2,9 +2,9 @@ import pytest
 from pydantic import ValidationError
 from uuid import uuid4, UUID
 from types import SimpleNamespace
-from datetime import datetime, time, timezone
-
-from app.schemas.task import Execution, ExecutionStatus
+from datetime import datetime, timezone
+from app.domains.enums import ExecutionStatus
+from app.schemas.execution import Execution
 
 def valid_execution_payload(**overrides) -> dict:
     data = {

@@ -1,0 +1,19 @@
+from uuid import UUID
+from app.domains.enums import ExecutionStatus
+from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
+
+class Execution(BaseModel):
+    status: ExecutionStatus
+    execution_id: UUID
+    task_id: UUID
+    attempt_number: int = Field(
+        default=1,
+        ge=1,
+    )
+    worker_id: str | None = None
+    started_at: AwareDatetime | None = None
+    finished_at: AwareDatetime | None = None
+    error_message: str | None = None
+    exit_code: int | None = None
+
+    model_config = ConfigDict(from_attributes=True)

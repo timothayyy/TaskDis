@@ -3,8 +3,8 @@ from pydantic import ValidationError
 from uuid import uuid4, UUID
 from datetime import datetime, timezone, time
 from types import SimpleNamespace
-
-from app.schemas.task import Schedule, TaskScheduleType, Days
+from app.domains.enums import Days, TaskScheduleType
+from app.schemas.schedule import Schedule
 
 def valid_schedule_payload(**overrides) -> dict:
     data = {
