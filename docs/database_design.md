@@ -124,7 +124,40 @@ erDiagram
 - **ORM Cascade Behavior:** Parent relationships implement `cascade="all, delete-orphan"` and `passive_deletes=True`. Removing a child from its parent collection marks it for deletion, while PostgreSQL handles cascading deletion of unloaded child records.
 - **Task Disabling:** Setting `enabled` to `False` provides a non-destructive alternative to task deletion, preserving associated schedules and execution history.
 
-## 5. Key Design Decisions & Rationale
+## 5. Indexing Strategy
+
+PostgreSQL automatically creates indexes for all primary keys.
+Additional indexes are explicitly defined based on anticipated
+query patterns and foreign key operations.
+
+| Index | Table | Column | Type |
+|---|---|---|---|
+| ix_schedules_scheduled_at | schedules | scheduled_at | Partial B-tree |
+| ix_schedules_task_id | schedules | task_id | B-tree |
+| ix_executions_task_id | executions | task_id | B-tree |
+
+### Indexing Rationale
+
+- **scheduled_at:** Supports efficient retrieval of due one-time
+  schedules. A partial index excludes NULL values, reducing
+  index size and maintenance overhead.
+
+- **schedules.task_id:** Supports task-specific schedule
+  retrieval, joins, and cascading deletions.
+
+- **executions.task_id:** Supports execution history retrieval,
+  joins, and cascading deletions.
+
+### Future Considerations
+
+Additional indexes may be introduced as query patterns develop.
+Index effectiveness will be evaluated using PostgreSQL's
+EXPLAIN ANALYZE.
+
+Unnecessary indexing will be avoided to minimize storage
+requirements and write overhead.
+
+## 6. Key Design Decisions & Rationale
 
 ### UUID Primary Keys
 UUIDs are used as primary keys across all three tables to support distributed services generating unique identifiers independently without requiring centralized database sequences.
