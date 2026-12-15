@@ -116,14 +116,13 @@ erDiagram
 ## 4. Relationships Summary
 
 - **`tasks` → `schedules` (1:N):** A task can have zero or multiple schedules. Each schedule belongs to exactly one task, referenced through `schedules.task_id` → `tasks.id`.
-
 - **`tasks` → `executions` (1:N):** A task can have zero or multiple execution records. Each execution belongs to exactly one task, referenced through `executions.task_id` → `tasks.id`.
-
 - **`schedules` → `executions`:** No direct relationship currently exists. Executions reference their associated task rather than the schedule that initiated them.
-
 - **Referential Integrity:** Foreign key constraints prevent schedules and executions from referencing nonexistent tasks.
-
-- **Deletion Behavior:** Foreign key deletion rules remain to be determined.
+- **ORM Relationships:** Bidirectional relationships are implemented using SQLAlchemy's `relationship()` and `back_populates`, allowing navigation between parent and child objects.
+- **Deletion Behavior:** Both foreign keys implement `ON DELETE CASCADE`. Deleting a task permanently deletes all associated schedules and execution records.
+- **ORM Cascade Behavior:** Parent relationships implement `cascade="all, delete-orphan"` and `passive_deletes=True`. Removing a child from its parent collection marks it for deletion, while PostgreSQL handles cascading deletion of unloaded child records.
+- **Task Disabling:** Setting `enabled` to `False` provides a non-destructive alternative to task deletion, preserving associated schedules and execution history.
 
 ## 5. Key Design Decisions & Rationale
 
