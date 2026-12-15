@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from sqlalchemy.sql import func
 from app.db.base import Base
-from app.domains.enums import TaskPriority, TaskScheduleType
+from app.domains.enums import TaskPriority
 
 
 class Task(Base):
