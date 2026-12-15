@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, SmallInteger, Text, Enum, CheckConstraint, ForeignKey, DateTime, Time
+from sqlalchemy import Index, Column, Integer, SmallInteger, Text, Enum, CheckConstraint, ForeignKey, DateTime, Time, text
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
@@ -69,6 +69,15 @@ class Schedule(Base):
              )
              """,
              name="ck_schedules_interval",
+        ),
+        Index(
+            "ix_schedules_scheduled_at",
+            "scheduled_at",
+            postgresql_where=text("scheduled_at IS NOT NULL"),
+        ),
+        Index(
+            "ix_schedules_task_id",
+            "task_id",
         ),
     )
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Text, Enum, CheckConstraint, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, Text, Enum, CheckConstraint, ForeignKey, DateTime, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
@@ -29,6 +29,10 @@ class Execution(Base):
             "attempt_number >= 1",
             name="ck_executions_attempt_number",
         ),
+        Index(
+            "ix_executions_task_id",
+            "task_id",
+        )
     )
 
     task = relationship("Task", back_populates="executions")
