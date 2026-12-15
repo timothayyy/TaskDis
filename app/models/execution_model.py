@@ -16,7 +16,7 @@ class Execution(Base):
         nullable=False,
     )
     execution_id = Column(UUID(as_uuid=True), primary_key=True, nullable=False, server_default=func.gen_random_uuid())
-    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id'), nullable=False)
+    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id', ondelete='CASCADE'), nullable=False)
     attempt_number = Column(Integer, nullable=False, default=1, server_default="1")
     worker_id = Column(Text, nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)

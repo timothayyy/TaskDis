@@ -36,5 +36,5 @@ class Task(Base):
         ),
     )
 
-    schedules = relationship("Schedule", back_populates="task")
-    executions = relationship("Execution", back_populates="task")
+    schedules = relationship("Schedule", cascade="all, delete-orphan", back_populates="task", passive_deletes=True)
+    executions = relationship("Execution", cascade="all, delete-orphan", back_populates="task", passive_deletes=True)

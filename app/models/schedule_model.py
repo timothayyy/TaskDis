@@ -18,7 +18,7 @@ class Schedule(Base):
         nullable=False,
     )
     schedule_id = Column(UUID(as_uuid=True), nullable=False, primary_key=True, server_default=func.gen_random_uuid())
-    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id'), nullable=False)
+    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id', ondelete='CASCADE'), nullable=False)
     execution_time = Column(Time, nullable=True)
     interval_seconds = Column(Integer, nullable=True)
     created_at = Column(
