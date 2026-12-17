@@ -5,8 +5,6 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.models.task_model import Task, TaskPriority
-from app.db.base import Base
-import app.models
 
 @pytest_asyncio.fixture(scope="function")
 async def test_engine():
