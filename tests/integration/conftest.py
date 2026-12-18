@@ -24,21 +24,21 @@ async def test_engine():
 
 @pytest_asyncio.fixture(scope="function")
 async def db_session(test_engine):
-    connection = await test_engine.connect()
-    transaction = await connection.begin()
+    async with test_engine.connect() as connection:
+        transaction = await connection.begin()
 
-    session_factory = async_sessionmaker(
-        bind=connection,
-        class_=AsyncSession,
-        expire_on_commit=False,
-        join_transaction_mode="create_savepoint",
-    )
+        session_factory = async_sessionmaker(
+            bind=connection,
+            class_=AsyncSession,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
 
-    try:
-        async with session_factory() as session:
-            yield session
-    finally:
-        await transaction.rollback()
+        try:
+            async with session_factory() as session:
+                yield session
+        finally:
+            await transaction.rollback()
 
 @pytest_asyncio.fixture(scope="function")
 async def sample_task(db_session: AsyncSession) -> Task:
