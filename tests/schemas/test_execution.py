@@ -1,10 +1,13 @@
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from uuid import UUID, uuid4
+
 import pytest
 from pydantic import ValidationError
-from uuid import uuid4, UUID
-from types import SimpleNamespace
-from datetime import datetime, timezone
+
 from app.domains.enums import ExecutionStatus
 from app.schemas.execution import Execution
+
 
 def valid_execution_payload(**overrides) -> dict:
     data = {
@@ -16,10 +19,13 @@ def valid_execution_payload(**overrides) -> dict:
     data.update(overrides)
     return data
 
+
 def test_execution_valid_creation_and_defaults():
     execution_id = uuid4()
     task_id = uuid4()
-    execution = Execution(**valid_execution_payload(execution_id=execution_id, task_id=task_id))
+    execution = Execution(
+        **valid_execution_payload(execution_id=execution_id, task_id=task_id)
+    )
 
     assert execution.status == ExecutionStatus.PENDING
     assert execution.execution_id == execution_id
@@ -32,6 +38,7 @@ def test_execution_valid_creation_and_defaults():
     assert execution.finished_at is None
     assert execution.error_message is None
     assert execution.exit_code is None
+
 
 @pytest.mark.parametrize(
     ("field", "bad_value"),
@@ -47,10 +54,9 @@ def test_execution_valid_creation_and_defaults():
         ("started_at", "2030-01-01T12:00:00"),
         ("finished_at", "2030-01-01T12:00:00"),
         ("error_message", 123),
-        ("exit_code", 1.5)
+        ("exit_code", 1.5),
     ],
 )
-
 def test_execution_validation_errors(field, bad_value):
     with pytest.raises(ValidationError) as exc_info:
         Execution(**valid_execution_payload(**{field: bad_value}))
@@ -58,6 +64,7 @@ def test_execution_validation_errors(field, bad_value):
         error_fields = {err["loc"][0] for err in exc_info.value.errors() if err["loc"]}
 
         assert field in error_fields
+
 
 @pytest.mark.parametrize("required_field", ["status", "execution_id", "task_id"])
 def test_execution_missing_required_fields(required_field):
@@ -72,6 +79,7 @@ def test_execution_missing_required_fields(required_field):
         for err in exc_info.value.errors()
     )
 
+
 @pytest.mark.parametrize(
     ("field", "timestamp"),
     [
@@ -79,7 +87,6 @@ def test_execution_missing_required_fields(required_field):
         ("finished_at", datetime(2030, 1, 1, 12, 5, tzinfo=timezone.utc)),
     ],
 )
-
 def test_execution_valid_timestamps(field, timestamp):
     execution = Execution(**valid_execution_payload(**{field: timestamp}))
 
@@ -89,6 +96,7 @@ def test_execution_valid_timestamps(field, timestamp):
     assert isinstance(value, datetime)
     assert value.tzinfo is not None
     assert value.utcoffset() is not None
+
 
 @pytest.mark.parametrize(
     ("field", "invalid_ts"),
@@ -106,12 +114,14 @@ def test_execution_invalid_timestamps(field, invalid_ts):
         for err in exc_info.value.errors()
     )
 
+
 @pytest.mark.parametrize("status", list(ExecutionStatus))
 def test_execution_valid_statuses(status):
     execution = Execution(**valid_execution_payload(status=status))
 
     assert execution.status == status
     assert isinstance(execution.status, ExecutionStatus)
+
 
 def test_execution_from_attributes():
     execution_id = uuid4()

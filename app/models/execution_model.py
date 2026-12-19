@@ -1,12 +1,23 @@
-from sqlalchemy import Column, Integer, Text, Enum, CheckConstraint, ForeignKey, DateTime, Index
-from sqlalchemy.orm import relationship
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+)
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
 from app.db.base import Base
 from app.domains.enums import ExecutionStatus
 
+
 class Execution(Base):
-    __tablename__ = 'executions'
+    __tablename__ = "executions"
     status = Column(
         Enum(
             ExecutionStatus,
@@ -15,8 +26,15 @@ class Execution(Base):
         ),
         nullable=False,
     )
-    execution_id = Column(UUID(as_uuid=True), primary_key=True, nullable=False, server_default=func.gen_random_uuid())
-    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id', ondelete='CASCADE'), nullable=False)
+    execution_id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        nullable=False,
+        server_default=func.gen_random_uuid(),
+    )
+    task_id = Column(
+        UUID(as_uuid=True), ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False
+    )
     attempt_number = Column(Integer, nullable=False, default=1, server_default="1")
     worker_id = Column(Text, nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)
@@ -32,7 +50,7 @@ class Execution(Base):
         Index(
             "ix_executions_task_id",
             "task_id",
-        )
+        ),
     )
 
     task = relationship("Task", back_populates="executions")

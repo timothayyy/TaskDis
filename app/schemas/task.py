@@ -1,6 +1,9 @@
 from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.domains.enums import TaskPriority
+
 
 class Task(BaseModel):
     id: UUID

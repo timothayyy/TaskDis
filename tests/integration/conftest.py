@@ -5,6 +5,7 @@ from sqlalchemy.pool import NullPool
 from app.core.config import settings
 from app.models.task_model import Task, TaskPriority
 
+
 @pytest_asyncio.fixture(scope="function")
 async def test_engine():
     test_url = settings.database_url.set(
@@ -21,6 +22,7 @@ async def test_engine():
         yield engine
     finally:
         await engine.dispose()
+
 
 @pytest_asyncio.fixture(scope="function")
 async def db_session(test_engine):
@@ -39,6 +41,7 @@ async def db_session(test_engine):
                 yield session
         finally:
             await transaction.rollback()
+
 
 @pytest_asyncio.fixture(scope="function")
 async def sample_task(db_session: AsyncSession) -> Task:

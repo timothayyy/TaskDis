@@ -1,12 +1,21 @@
-from uuid import UUID
-from app.domains.enums import Days, TaskScheduleType
+from datetime import UTC, datetime, time
 from typing import Self
-from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator, AwareDatetime
-from datetime import datetime, time, UTC
+from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-class Schedule(BaseModel):
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
+from app.domains.enums import Days, TaskScheduleType
+
+
+class Schedule(BaseModel):
     day_of_week: Days | None = None
     scheduled_at: AwareDatetime | None = None
     schedule_type: TaskScheduleType
@@ -17,9 +26,7 @@ class Schedule(BaseModel):
         default=None,
         gt=0,
     )
-    created_at: AwareDatetime = Field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
     timezone: str = Field(
         default="UTC",
         validate_default=True,
