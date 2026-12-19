@@ -1,0 +1,101 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run linting
+        run: ruff check .
+
+      - name: Check formatting
+        run: ruff format --check .
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/schemas -v --cov=app --cov-report=term-missing
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+
+    env:
+      POSTGRES_USER: taskdis
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_DB: taskdis_test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      APP_PORT: "8000"
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: taskdis
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: taskdis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskdis -d taskdis_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Apply database migrations
+        run: alembic upgrade head
+
+      - name: Check migration consistency
+        run: alembic check
+
+      - name: Run integration tests
+        run: pytest tests/integration/ -v --cov=app --cov-report=term-missing
