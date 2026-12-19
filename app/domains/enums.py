@@ -1,10 +1,12 @@
-from enum import StrEnum, IntEnum
+from enum import IntEnum, StrEnum
+
 
 class TaskPriority(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
+
 
 class Days(IntEnum):
     MONDAY = 1
@@ -15,10 +17,12 @@ class Days(IntEnum):
     SATURDAY = 6
     SUNDAY = 7
 
+
 class TaskScheduleType(StrEnum):
     ONCE = "once"
     RECURRING = "recurring"
     INTERVAL = "interval"
+
 
 class ExecutionStatus(StrEnum):
     PENDING = "pending"

@@ -1,8 +1,11 @@
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
 from sqlalchemy import text
-from app.db.session import engine
+
 from app.api.health import router
+from app.db.session import engine
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -13,11 +16,14 @@ async def lifespan(_app: FastAPI):
     finally:
         await engine.dispose()
 
+
 app = FastAPI(lifespan=lifespan)
+
 
 @app.get("/")
 def read_root():
     return {"message": "Welcome to TaskDis"}
+
 
 # register routes
 app.include_router(router)

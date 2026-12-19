@@ -1,19 +1,20 @@
 import asyncio
-from logging.config import fileConfig
 import os
 import sys
+from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from alembic import context
+
 sys.path.insert(0, os.getcwd())
 
+# noinspection PyUnresolvedReferences
+import app.models  # noqa: F401
 from app.core.config import settings
 from app.db.base import Base
-# noinspection PyUnresolvedReferences
-import app.models
 
 config = context.config
 
@@ -22,12 +23,11 @@ if config.config_file_name is not None:
 
 config.set_main_option(
     "sqlalchemy.url",
-    settings.database_url.render_as_string(
-        hide_password=False
-    ).replace("%", "%%")
+    settings.database_url.render_as_string(hide_password=False).replace("%", "%%"),
 )
 
 target_metadata = Base.metadata
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
@@ -43,6 +43,7 @@ def run_migrations_offline() -> None:
 
     with context.begin_transaction():
         context.run_migrations()
+
 
 def do_run_migrations(connection: Connection) -> None:
     context.configure(
@@ -73,6 +74,7 @@ async def run_async_migrations() -> None:
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     asyncio.run(run_async_migrations())
+
 
 if context.is_offline_mode():
     run_migrations_offline()

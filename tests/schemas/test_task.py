@@ -1,9 +1,11 @@
-import pytest
 from types import SimpleNamespace
+from uuid import UUID, uuid4
+
+import pytest
 from pydantic import ValidationError
-from uuid import uuid4, UUID
 
 from app.schemas.task import Task, TaskPriority
+
 
 def valid_task_payload(**overrides) -> dict:
     data = {
@@ -15,6 +17,7 @@ def valid_task_payload(**overrides) -> dict:
     }
     data.update(overrides)
     return data
+
 
 def test_task_valid_creation_and_defaults():
     task_id = uuid4()
@@ -28,6 +31,7 @@ def test_task_valid_creation_and_defaults():
     assert task.max_retries == 0
     assert task.enabled is True
 
+
 def test_task_default_factory_list_is_not_shared():
     t1 = Task(**valid_task_payload())
     t2 = Task(**valid_task_payload())
@@ -35,14 +39,15 @@ def test_task_default_factory_list_is_not_shared():
     t1.arguments.append("--verbose")
     assert t2.arguments == []
 
+
 @pytest.mark.parametrize(
     ("field", "bad_value"),
     [
         ("id", "not-a-valid-uuid"),
         ("priority", "invalid-priority"),
-        ("timeout_seconds", 0),             # violates gt=0
-        ("timeout_seconds", -10),           # violates gt=0
-        ("max_retries", -1),                # violates ge=0
+        ("timeout_seconds", 0),  # violates gt=0
+        ("timeout_seconds", -10),  # violates gt=0
+        ("max_retries", -1),  # violates ge=0
         ("arguments", "not-a-list"),
     ],
 )
@@ -54,13 +59,17 @@ def test_task_validation_errors(field, bad_value):
     error_fields = {err["loc"][0] for err in exc_info.value.errors()}
     assert field in error_fields
 
-@pytest.mark.parametrize("required_field", ["id", "name", "command", "working_directory", "priority"])
+
+@pytest.mark.parametrize(
+    "required_field", ["id", "name", "command", "working_directory", "priority"]
+)
 def test_task_missing_required_fields(required_field):
     payload = valid_task_payload()
     del payload[required_field]
 
     with pytest.raises(ValidationError):
         Task(**payload)
+
 
 def test_task_from_attributes():
     orm_like_obj = SimpleNamespace(

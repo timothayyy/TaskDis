@@ -1,6 +1,9 @@
 from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
 from app.domains.enums import ExecutionStatus
-from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
+
 
 class Execution(BaseModel):
     status: ExecutionStatus

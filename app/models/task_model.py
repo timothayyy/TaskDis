@@ -1,14 +1,20 @@
-from sqlalchemy import Column, Integer, Text, Enum, Boolean, CheckConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, Enum, Integer, Text
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from sqlalchemy.sql import func
+
 from app.db.base import Base
 from app.domains.enums import TaskPriority
 
 
 class Task(Base):
-    __tablename__ = 'tasks'
-    id = Column(UUID(as_uuid=True), nullable=False, primary_key=True, server_default=func.gen_random_uuid())
+    __tablename__ = "tasks"
+    id = Column(
+        UUID(as_uuid=True),
+        nullable=False,
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+    )
     name = Column(Text, nullable=False)
     description = Column(Text, nullable=True)
     command = Column(Text, nullable=False)
@@ -37,5 +43,15 @@ class Task(Base):
         ),
     )
 
-    schedules = relationship("Schedule", cascade="all, delete-orphan", back_populates="task", passive_deletes=True)
-    executions = relationship("Execution", cascade="all, delete-orphan", back_populates="task", passive_deletes=True)
+    schedules = relationship(
+        "Schedule",
+        cascade="all, delete-orphan",
+        back_populates="task",
+        passive_deletes=True,
+    )
+    executions = relationship(
+        "Execution",
+        cascade="all, delete-orphan",
+        back_populates="task",
+        passive_deletes=True,
+    )

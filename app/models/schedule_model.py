@@ -1,12 +1,26 @@
-from sqlalchemy import Index, Column, Integer, SmallInteger, Text, Enum, CheckConstraint, ForeignKey, DateTime, Time, text
-from sqlalchemy.orm import relationship
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    SmallInteger,
+    Text,
+    Time,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
 from app.db.base import Base
 from app.domains.enums import TaskScheduleType
 
+
 class Schedule(Base):
-    __tablename__ = 'schedules'
+    __tablename__ = "schedules"
     day_of_week = Column(SmallInteger, nullable=True)
     scheduled_at = Column(DateTime(timezone=True), nullable=True)
     schedule_type = Column(
@@ -17,8 +31,15 @@ class Schedule(Base):
         ),
         nullable=False,
     )
-    schedule_id = Column(UUID(as_uuid=True), nullable=False, primary_key=True, server_default=func.gen_random_uuid())
-    task_id = Column(UUID(as_uuid=True), ForeignKey('tasks.id', ondelete='CASCADE'), nullable=False)
+    schedule_id = Column(
+        UUID(as_uuid=True),
+        nullable=False,
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+    )
+    task_id = Column(
+        UUID(as_uuid=True), ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False
+    )
     execution_time = Column(Time, nullable=True)
     interval_seconds = Column(Integer, nullable=True)
     created_at = Column(
@@ -46,7 +67,7 @@ class Schedule(Base):
                 AND interval_seconds IS NULL
              )
              """,
-             name="ck_schedules_once",
+            name="ck_schedules_once",
         ),
         CheckConstraint(
             """
@@ -57,7 +78,7 @@ class Schedule(Base):
                 AND interval_seconds IS NULL
              )
              """,
-             name="ck_schedules_recurring",
+            name="ck_schedules_recurring",
         ),
         CheckConstraint(
             """
@@ -68,7 +89,7 @@ class Schedule(Base):
                 AND interval_seconds IS NOT NULL
              )
              """,
-             name="ck_schedules_interval",
+            name="ck_schedules_interval",
         ),
         Index(
             "ix_schedules_scheduled_at",
