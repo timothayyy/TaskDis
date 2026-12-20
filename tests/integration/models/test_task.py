@@ -7,8 +7,9 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from app.domains.enums import TaskPriority
 from app.models.task_model import Task
 
+pytestmark = pytest.mark.integration
 
-@pytest.mark.integration
+
 async def test_create_task(db_session):
     task = Task(
         name="Sample Task",
@@ -29,7 +30,6 @@ async def test_create_task(db_session):
     assert task.priority == TaskPriority.MEDIUM
 
 
-@pytest.mark.integration
 async def test_retrieve_task(db_session, sample_task):
     result = await db_session.execute(select(Task).where(Task.id == sample_task.id))
     fetched = result.scalar_one()
@@ -40,7 +40,6 @@ async def test_retrieve_task(db_session, sample_task):
     assert fetched.arguments == ["hello"]
 
 
-@pytest.mark.integration
 async def test_update_task(db_session, sample_task):
     sample_task.name = "Updated Task"
 
@@ -50,7 +49,6 @@ async def test_update_task(db_session, sample_task):
     assert sample_task.name == "Updated Task"
 
 
-@pytest.mark.integration
 async def test_delete_task(db_session, sample_task):
     await db_session.delete(sample_task)
     await db_session.flush()
@@ -59,7 +57,6 @@ async def test_delete_task(db_session, sample_task):
     assert result.scalar_one_or_none() is None
 
 
-@pytest.mark.integration
 async def test_task_defaults(db_session):
     task = Task(
         name="New Sample Task",
@@ -78,7 +75,6 @@ async def test_task_defaults(db_session):
     assert task.enabled is True
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize("bad_timeout", [0, -1, -60])
 async def test_invalid_timeout(db_session, bad_timeout):
     task = Task(
@@ -95,7 +91,6 @@ async def test_invalid_timeout(db_session, bad_timeout):
         await db_session.flush()
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize("bad_max_retries", [-1, -5, -100])
 async def test_invalid_max_retries(db_session, bad_max_retries):
     task = Task(
@@ -112,7 +107,6 @@ async def test_invalid_max_retries(db_session, bad_max_retries):
         await db_session.flush()
 
 
-@pytest.mark.integration
 async def test_duplicate_task_id(db_session, sample_task):
     db_session.expunge(sample_task)
 
@@ -130,7 +124,6 @@ async def test_duplicate_task_id(db_session, sample_task):
         await db_session.flush()
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize("invalid_priority", ["barely", "always", "sure why not"])
 async def test_invalid_task_priority(db_session, invalid_priority):
     task = Task(
@@ -146,7 +139,6 @@ async def test_invalid_task_priority(db_session, invalid_priority):
         await db_session.flush()
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize(
     "missing_field",
     [
@@ -174,7 +166,6 @@ async def test_required_fields(db_session, missing_field):
         await db_session.flush()
 
 
-@pytest.mark.integration
 async def test_nullable_description(db_session):
     task = Task(
         name="New Sample Task",
@@ -191,7 +182,6 @@ async def test_nullable_description(db_session):
     assert task.description is None  # type: ignore[non-overlapping-comparison]
 
 
-@pytest.mark.integration
 @pytest.mark.parametrize("priority", list(TaskPriority))
 async def test_valid_priority_values(db_session, priority):
     task = Task(

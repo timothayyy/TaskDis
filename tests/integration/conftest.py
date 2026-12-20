@@ -3,6 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
+from app.domains.enums import TaskScheduleType
+from app.models.schedule_model import Schedule
 from app.models.task_model import Task, TaskPriority
 
 
@@ -58,3 +60,18 @@ async def sample_task(db_session: AsyncSession) -> Task:
     db_session.add(task)
     await db_session.flush()
     return task
+
+
+@pytest_asyncio.fixture(scope="function")
+async def sample_schedule(
+    db_session: AsyncSession,
+    sample_task: Task,
+) -> Schedule:
+    schedule = Schedule(
+        task_id=sample_task.id,
+        schedule_type=TaskScheduleType.INTERVAL,
+        interval_seconds=60,
+    )
+    db_session.add(schedule)
+    await db_session.flush()
+    return schedule
