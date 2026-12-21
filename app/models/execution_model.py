@@ -39,6 +39,11 @@ class Execution(Base):
     )
     attempt_number = Column(Integer, nullable=False, default=1, server_default="1")
     worker_id = Column(Text, nullable=True)
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
     started_at = Column(DateTime(timezone=True), nullable=True)
     finished_at = Column(DateTime(timezone=True), nullable=True)
     error_message = Column(Text, nullable=True)
