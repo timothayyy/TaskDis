@@ -25,6 +25,8 @@ class Execution(Base):
             values_callable=lambda enum: [member.value for member in enum],
         ),
         nullable=False,
+        default=ExecutionStatus.PENDING,
+        server_default="pending",
     )
     execution_id = Column(
         UUID(as_uuid=True),
