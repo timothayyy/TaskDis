@@ -14,6 +14,7 @@ class Execution(BaseModel):
         ge=1,
     )
     worker_id: str | None = None
+    created_at: AwareDatetime
     started_at: AwareDatetime | None = None
     finished_at: AwareDatetime | None = None
     error_message: str | None = None
