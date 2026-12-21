@@ -4,6 +4,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.domains.enums import TaskScheduleType
+from app.models.execution_model import Execution
 from app.models.schedule_model import Schedule
 from app.models.task_model import Task, TaskPriority
 
@@ -75,3 +76,16 @@ async def sample_schedule(
     db_session.add(schedule)
     await db_session.flush()
     return schedule
+
+
+@pytest_asyncio.fixture(scope="function")
+async def sample_execution(
+    db_session: AsyncSession,
+    sample_task: Task,
+) -> Execution:
+    execution = Execution(
+        task_id=sample_task.id,
+    )
+    db_session.add(execution)
+    await db_session.flush()
+    return execution
