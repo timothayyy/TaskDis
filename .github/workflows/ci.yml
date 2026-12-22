@@ -49,7 +49,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run unit tests
-        run: pytest tests/schemas -v --cov=app --cov-report=term-missing
+        run: pytest tests/schemas tests/unit -v --cov=app --cov-report=term-missing
 
   integration-tests:
     name: Integration Tests
