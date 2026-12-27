@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.domains.enums import Days, TaskScheduleType
-from app.schemas.schedule import Schedule
+from app.schemas.schedule import Schedule, ScheduleCreate, ScheduleUpdate
 
 
 def valid_schedule_payload(**overrides) -> dict:
@@ -285,3 +285,164 @@ def test_schedule_from_attributes():
     assert schedule.scheduled_at == scheduled_at
     assert schedule.timezone == "America/New_York"
     assert schedule.created_at == created_at
+
+
+def valid_schedule_create_payload(**overrides) -> dict:
+    data = valid_schedule_payload()
+    del data["schedule_id"]
+    data.update(overrides)
+    return data
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {
+            "schedule_type": TaskScheduleType.ONCE,
+        },
+        {
+            "schedule_type": TaskScheduleType.RECURRING,
+            "scheduled_at": None,
+            "day_of_week": Days.MONDAY,
+            "execution_time": time(9, 30),
+        },
+        {
+            "schedule_type": TaskScheduleType.INTERVAL,
+            "scheduled_at": None,
+            "interval_seconds": 60,
+        },
+    ],
+)
+def test_schedule_create_valid_configurations(overrides):
+    schedule = ScheduleCreate(**valid_schedule_create_payload(**overrides))
+
+    assert isinstance(schedule.task_id, UUID)
+    assert schedule.timezone == "UTC"
+
+    for key, expected_value in overrides.items():
+        assert getattr(schedule, key) == expected_value
+
+
+@pytest.mark.parametrize(
+    "required_field",
+    ["task_id", "schedule_type"],
+)
+def test_schedule_create_missing_required_fields(required_field):
+    payload = valid_schedule_create_payload()
+    del payload[required_field]
+
+    with pytest.raises(ValidationError):
+        ScheduleCreate(**payload)
+
+
+@pytest.mark.parametrize(
+    "invalid_field",
+    ["schedule_id", "created_at", "task", "nonexistent_field"],
+)
+def test_schedule_create_disallowed_fields(invalid_field):
+    with pytest.raises(ValidationError):
+        ScheduleCreate(**valid_schedule_create_payload(**{invalid_field: None}))
+
+
+@pytest.mark.parametrize(
+    "schedule_type",
+    list(TaskScheduleType),
+)
+def test_schedule_create_missing_type_specific_fields(schedule_type):
+    with pytest.raises(ValidationError):
+        ScheduleCreate(
+            task_id=uuid4(),
+            schedule_type=schedule_type,
+        )
+
+
+def test_schedule_update_single_field():
+    schedule = ScheduleUpdate(interval_seconds=120)
+
+    assert schedule.model_dump(exclude_unset=True) == {
+        "interval_seconds": 120,
+    }
+
+
+def test_schedule_update_multiple_fields():
+    schedule = ScheduleUpdate(
+        day_of_week=Days.TUESDAY,
+        execution_time=time(10, 45),
+        timezone="America/New_York",
+    )
+
+    assert schedule.model_dump(exclude_unset=True) == {
+        "day_of_week": Days.TUESDAY,
+        "execution_time": time(10, 45),
+        "timezone": "America/New_York",
+    }
+
+
+def test_schedule_update_empty():
+    schedule = ScheduleUpdate()
+
+    assert schedule.model_dump(exclude_unset=True) == {}
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "scheduled_at",
+        "day_of_week",
+        "execution_time",
+        "interval_seconds",
+    ],
+)
+def test_schedule_update_nullable_fields(field):
+    schedule = ScheduleUpdate(**{field: None})
+
+    assert schedule.model_dump(exclude_unset=True) == {
+        field: None,
+    }
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["schedule_type", "timezone"],
+)
+def test_schedule_update_disallowed_null_values(field):
+    with pytest.raises(ValidationError):
+        ScheduleUpdate(**{field: None})
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("schedule_type", "invalid-type"),
+        ("day_of_week", 0),
+        ("day_of_week", 8),
+        ("scheduled_at", datetime(2030, 1, 1, 12, 0)),
+        ("scheduled_at", "2030-01-01T12:00:00"),
+        ("execution_time", "25:00:00"),
+        ("interval_seconds", 0),
+        ("interval_seconds", -60),
+        ("timezone", "Invalid/Timezone"),
+    ],
+)
+def test_schedule_update_validation_errors(field, bad_value):
+    with pytest.raises(ValidationError) as exc_info:
+        ScheduleUpdate(**{field: bad_value})
+
+    error_fields = {err["loc"][0] for err in exc_info.value.errors() if err["loc"]}
+
+    assert field in error_fields
+
+
+@pytest.mark.parametrize(
+    "invalid_field",
+    [
+        "schedule_id",
+        "task_id",
+        "created_at",
+        "task",
+        "nonexistent_field",
+    ],
+)
+def test_schedule_update_disallowed_fields(invalid_field):
+    with pytest.raises(ValidationError):
+        ScheduleUpdate(**{invalid_field: None})
